@@ -153,6 +153,42 @@ TEST(load_indy_instr)
     CALL_INSTR_AND_ASSERT_REG_VAL(LDA_INDY, A, 69);
 }
 
+TEST(transfer_a_to_x_instr)
+{
+    A = 45;
+    CALL_INSTR_AND_ASSERT_REG_VAL(TAX, X, 45);
+}
+
+TEST(transfer_a_to_y_instr)
+{
+    A = 45;
+    CALL_INSTR_AND_ASSERT_REG_VAL(TAY, Y, 45);
+}
+
+TEST(transfer_s_to_x_instr)
+{
+    S = 45;
+    CALL_INSTR_AND_ASSERT_REG_VAL(TSX, X, 45);
+}
+
+TEST(transfer_x_to_a_instr)
+{
+    X = 45;
+    CALL_INSTR_AND_ASSERT_REG_VAL(TXA, A, 45);
+}
+
+TEST(transfer_x_to_s_instr)
+{
+    X = 45;
+    CALL_INSTR_AND_ASSERT_REG_VAL(TXS, S, 45);
+}
+
+TEST(transfer_y_to_a_instr)
+{
+    Y = 45;
+    CALL_INSTR_AND_ASSERT_REG_VAL(TYA, A, 45);
+}
+
 void tests_prologue()
 {
     RESET_FLAGS();

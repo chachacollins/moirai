@@ -5,7 +5,7 @@
 #endif
 
 word PC;
-byte SP, A, X, Y, PS;
+byte S, A, X, Y, PS;
 
 #define RESET_FLAGS() PS = 0x00
 #define CARRY_FLAG         0x01
@@ -111,3 +111,18 @@ CPUDEF void LDX_ZPY()
 
 LD(Y);
 LD_X_ADDRESSING(Y);
+
+#define T(SRC, DST) \
+        CPUDEF void T##SRC####DST() \
+        {\
+            DST = SRC; \
+            set_zn(DST); \
+        }\
+        typedef void t_##SRC####DST##_semi_t
+
+T(A,X);
+T(A,Y);
+T(S,X);
+T(X,A);
+T(X,S);
+T(Y,A);
