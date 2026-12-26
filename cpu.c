@@ -104,7 +104,7 @@ LD_Y_ADDRESSING(X);
 
 CPUDEF void LDX_ZPY()
 {
-    word addr = read_byte(PC++) + Y;
+    byte addr = read_byte(PC++) + Y;
     X = read_byte(addr);
     set_zn(X);
 }
