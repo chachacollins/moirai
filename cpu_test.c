@@ -31,6 +31,16 @@ void write_byte(word addr, byte b)
 static int number_of_tests_passed = 0;
 static int number_of_tests_failed = 0;
 
+#define CALL_INSTR_AND_ASSERT_FLAG_VAL(INSTR, FLAG, EXPECTED_VALUE) \
+    do { \
+        INSTR(); \
+        if ((PS & FLAG) != EXPECTED_VALUE) { \
+            fprintf(stderr, "\x1b[1;31mFAILED:(%s)\x1b[0m expected flag %s to have %u but instead has %u\n", \
+                    #INSTR, #FLAG, EXPECTED_VALUE, (PS & FLAG)); \
+            number_of_tests_failed++; \
+        } else { number_of_tests_passed++; } \
+    } while(0)
+
 #define CALL_INSTR_AND_ASSERT_REG_VAL(INSTR, REG, EXPECTED_VALUE) \
     do { \
         INSTR(); \
@@ -40,6 +50,30 @@ static int number_of_tests_failed = 0;
             number_of_tests_failed++; \
         } else { number_of_tests_passed++; } \
     } while(0)
+
+TEST(clear_carry_flag)
+{
+    PS = 0xFF;
+    CALL_INSTR_AND_ASSERT_FLAG_VAL(CLC, CARRY_FLAG, 0);
+}
+
+TEST(clear_decimal_mode)
+{
+    PS = 0xFF;
+    CALL_INSTR_AND_ASSERT_FLAG_VAL(CLD, DECIMAL_MODE, 0);
+}
+
+TEST(clear_interrupt_disable)
+{
+    PS = 0xFF;
+    CALL_INSTR_AND_ASSERT_FLAG_VAL(CLI, INTERRUPT_DISABLE, 0);
+}
+
+TEST(clear_overflow_flag)
+{
+    PS = 0xFF;
+    CALL_INSTR_AND_ASSERT_FLAG_VAL(CLV, OVERFLOW_FLAG, 0);
+}
 
 TEST(load_imm_instrs)
 {

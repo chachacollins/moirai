@@ -34,6 +34,26 @@ CPUDEF void set_zn(byte value)
     if (value & NEGATIVE_FLAG) PS |= NEGATIVE_FLAG;
 }
 
+CPUDEF void CLC()
+{
+    PS &= ~CARRY_FLAG;
+}
+
+CPUDEF void CLD()
+{
+    PS &= ~DECIMAL_MODE;
+}
+
+CPUDEF void CLI()
+{
+    PS &= ~INTERRUPT_DISABLE;
+}
+
+CPUDEF void CLV()
+{
+    PS &= ~OVERFLOW_FLAG;
+}
+
 #define LD(R) \
         CPUDEF void LD##R##_IMM() \
         { \
