@@ -1,11 +1,12 @@
 #include <stdio.h>
 #include <stdint.h>
 
+#ifndef CPUDEF
+#define CPUDEF
+#endif
+
 typedef uint8_t   byte;
 typedef uint16_t  word;
-
-#define MEMORY_SIZE 64 * 1024
-static byte MEMORY[MEMORY_SIZE];
 
 word PC;
 byte SP, A, X, Y, PS;
@@ -19,24 +20,18 @@ byte SP, A, X, Y, PS;
 #define OVERFLOW_FLAG      0x20
 #define NEGATIVE_FLAG      0x80
 
-static inline byte read_byte(word addr)
-{
-    return MEMORY[addr];
-}
+extern byte read_byte(word addr);
 
-static inline void write_byte(word addr, byte b)
-{
-    MEMORY[addr] = b;
-}
+extern void write_byte(word addr, byte b);
 
-static word fetch_word()
+CPUDEF word fetch_word()
 {
     byte lo = read_byte(PC++);
     byte hi = read_byte(PC++);
     return (word)((hi << 8) | lo);
 }
 
-static void set_zn(byte value)
+CPUDEF void set_zn(byte value)
 {
     PS &= ~(ZERO_FLAG | NEGATIVE_FLAG);
     if (value == 0) PS |= ZERO_FLAG;
@@ -44,17 +39,17 @@ static void set_zn(byte value)
 }
 
 #define LD(R) \
-        static void LD##R##_IMM() \
+        CPUDEF void LD##R##_IMM() \
         { \
             R = read_byte(PC++); \
             set_zn(R); \
         } \
-        static void LD##R##_ZP() \
+        CPUDEF void LD##R##_ZP() \
         { \
             R = read_byte(read_byte(PC++)); \
             set_zn(R); \
         } \
-        static void LD##R##_ABS() \
+        CPUDEF void LD##R##_ABS() \
         { \
             R = read_byte(fetch_word()); \
             set_zn(R); \
@@ -62,13 +57,13 @@ static void set_zn(byte value)
         typedef void ld_##R##_imm_semi_t
 
 #define LD_X_ADDRESSING(R) \
-        static void LD##R##_ZPX() \
+        CPUDEF void LD##R##_ZPX() \
         { \
             word addr = read_byte(PC++) + X; \
             R = read_byte(addr); \
             set_zn(R); \
         } \
-        static void LD##R##_ABSX() \
+        CPUDEF void LD##R##_ABSX() \
         { \
             word addr = fetch_word() + X; \
             R = read_byte(addr); \
@@ -77,7 +72,7 @@ static void set_zn(byte value)
         typedef void ld_##R##_x_semi_t
 
 #define LD_Y_ADDRESSING(R) \
-        static void LD##R##_ABSY() \
+        CPUDEF void LD##R##_ABSY() \
         { \
             word addr = fetch_word() + Y; \
             R = read_byte(addr); \
@@ -89,7 +84,7 @@ LD(A);
 LD_X_ADDRESSING(A);
 LD_Y_ADDRESSING(A);
 
-static void LDA_INDX()
+CPUDEF void LDA_INDX()
 {
     byte zp = read_byte(PC++) + X;
     byte lo = read_byte(zp);
@@ -98,7 +93,7 @@ static void LDA_INDX()
     set_zn(A);
 }
 
-static void LDA_INDY()
+CPUDEF void LDA_INDY()
 {
     byte zp = read_byte(PC++);
     byte lo = read_byte(zp);
@@ -111,7 +106,7 @@ static void LDA_INDY()
 LD(X);
 LD_Y_ADDRESSING(X);
 
-static void LDX_ZPY()
+CPUDEF void LDX_ZPY()
 {
     word addr = read_byte(PC++) + Y;
     X = read_byte(addr);
@@ -120,7 +115,3 @@ static void LDX_ZPY()
 
 LD(Y);
 LD_X_ADDRESSING(Y);
-
-int main()
-{
-}
