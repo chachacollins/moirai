@@ -55,7 +55,7 @@ CPUDEF void set_zn(byte value)
 #define LD_X_ADDRESSING(R) \
         CPUDEF void LD##R##_ZPX() \
         { \
-            word addr = read_byte(PC++) + X; \
+            byte addr = read_byte(PC++) + X; \
             R = read_byte(addr); \
             set_zn(R); \
         } \
