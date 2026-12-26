@@ -34,6 +34,40 @@ void test_load_imm_instrs()
     memset(MEMORY, 0x45, MEMORY_SIZE);
     PC = 0X00FF;
     INSTR_CALL_AND_ASSERT_REG_VAL(LDA_IMM, A, 69);
+    INSTR_CALL_AND_ASSERT_REG_VAL(LDX_IMM, X, 69);
+    INSTR_CALL_AND_ASSERT_REG_VAL(LDY_IMM, Y, 69);
+}
+
+void test_load_zp_instrs()
+{
+    memset(MEMORY, 0x45, MEMORY_SIZE);
+    PC = 0X00FF;
+    MEMORY[0X00FF+0] = 0x00;
+    MEMORY[0X00FF+1] = 0x00;
+    MEMORY[0X00FF+2] = 0x00;
+    MEMORY[0x00] = 42;
+    INSTR_CALL_AND_ASSERT_REG_VAL(LDA_ZP, A, 42);
+    INSTR_CALL_AND_ASSERT_REG_VAL(LDX_ZP, X, 42);
+    INSTR_CALL_AND_ASSERT_REG_VAL(LDY_ZP, Y, 42);
+}
+
+void test_load_zpx_instrs()
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0X00FF;
+    X = 0xFF;
+    MEMORY[0x7F] = 42;
+    INSTR_CALL_AND_ASSERT_REG_VAL(LDA_ZPX, A, 42);
+    INSTR_CALL_AND_ASSERT_REG_VAL(LDY_ZPX, Y, 42);
+}
+
+void test_load_zpy_instrs()
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0X00FF;
+    Y = 0xFF;
+    MEMORY[0x7F] = 42;
+    INSTR_CALL_AND_ASSERT_REG_VAL(LDX_ZPY, X, 42);
 }
 
 void tests_prologue()
@@ -57,6 +91,12 @@ int main(void)
     tests_prologue();
 
     test_load_imm_instrs();
+
+    test_load_zp_instrs();
+
+    test_load_zpx_instrs();
+
+    test_load_zpy_instrs();
 
     tests_epilogue();
     return 0;
