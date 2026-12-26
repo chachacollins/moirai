@@ -1,3 +1,4 @@
 emulator
-cpu
+*.o
+cpu_test
 dev.sh

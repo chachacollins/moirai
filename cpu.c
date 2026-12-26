@@ -1,12 +1,8 @@
-#include <stdio.h>
-#include <stdint.h>
+#include "types.h"
 
 #ifndef CPUDEF
 #define CPUDEF
 #endif
-
-typedef uint8_t   byte;
-typedef uint16_t  word;
 
 word PC;
 byte SP, A, X, Y, PS;
@@ -20,9 +16,9 @@ byte SP, A, X, Y, PS;
 #define OVERFLOW_FLAG      0x20
 #define NEGATIVE_FLAG      0x80
 
-extern byte read_byte(word addr);
+byte read_byte(word addr);
 
-extern void write_byte(word addr, byte b);
+void write_byte(word addr, byte b);
 
 CPUDEF word fetch_word()
 {
