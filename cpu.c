@@ -68,6 +68,17 @@ CPUDEF void CLV()
 DE(X);
 DE(Y);
 
+#define IN(R) \
+    CPUDEF void IN##R() \
+    {\
+        R++; \
+        set_zn(R); \
+    }\
+    typedef void in_##R##_semi_t
+
+IN(X);
+IN(Y);
+
 #define LD(R) \
         CPUDEF void LD##R##_IMM() \
         { \

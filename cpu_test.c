@@ -88,6 +88,18 @@ TEST(decrement_y_instr)
     CALL_INSTR_AND_ASSERT_REG_VAL(DEY, Y, 69);
 }
 
+TEST(increment_x_instr)
+{
+    X = 68;
+    CALL_INSTR_AND_ASSERT_REG_VAL(INX, X, 69);
+}
+
+TEST(increment_y_instr)
+{
+    Y = 68;
+    CALL_INSTR_AND_ASSERT_REG_VAL(INY, Y, 69);
+}
+
 TEST(load_imm_instrs)
 {
     memset(MEMORY, 0x45, MEMORY_SIZE);
