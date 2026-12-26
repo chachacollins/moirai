@@ -143,6 +143,8 @@ LD_X_ADDRESSING(Y);
         }\
         typedef void t_##SRC####DST##_semi_t
 
+CPUDEF void NOP() {}
+
 T(A,X);
 T(A,Y);
 T(S,X);
