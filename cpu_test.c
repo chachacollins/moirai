@@ -31,7 +31,7 @@ void write_byte(word addr, byte b)
 static int number_of_tests_passed = 0;
 static int number_of_tests_failed = 0;
 
-#define INSTR_CALL_AND_ASSERT_REG_VAL(INSTR, REG, EXPECTED_VALUE) \
+#define CALL_INSTR_AND_ASSERT_REG_VAL(INSTR, REG, EXPECTED_VALUE) \
     do { \
         INSTR(); \
         if (REG != EXPECTED_VALUE) { \
@@ -45,9 +45,9 @@ TEST(load_imm_instrs)
 {
     memset(MEMORY, 0x45, MEMORY_SIZE);
     PC = 0X00FF;
-    INSTR_CALL_AND_ASSERT_REG_VAL(LDA_IMM, A, 69);
-    INSTR_CALL_AND_ASSERT_REG_VAL(LDX_IMM, X, 69);
-    INSTR_CALL_AND_ASSERT_REG_VAL(LDY_IMM, Y, 69);
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDA_IMM, A, 69);
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDX_IMM, X, 69);
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDY_IMM, Y, 69);
 }
 
 TEST(load_zp_instrs)
@@ -58,9 +58,9 @@ TEST(load_zp_instrs)
     MEMORY[0X00FF+1] = 0x00;
     MEMORY[0X00FF+2] = 0x00;
     MEMORY[0x00] = 42;
-    INSTR_CALL_AND_ASSERT_REG_VAL(LDA_ZP, A, 42);
-    INSTR_CALL_AND_ASSERT_REG_VAL(LDX_ZP, X, 42);
-    INSTR_CALL_AND_ASSERT_REG_VAL(LDY_ZP, Y, 42);
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDA_ZP, A, 42);
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDX_ZP, X, 42);
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDY_ZP, Y, 42);
 }
 
 TEST(load_zpx_instrs)
@@ -69,8 +69,8 @@ TEST(load_zpx_instrs)
     PC = 0X00FF;
     X = 0xFF;
     MEMORY[0x7F] = 42;
-    INSTR_CALL_AND_ASSERT_REG_VAL(LDA_ZPX, A, 42);
-    INSTR_CALL_AND_ASSERT_REG_VAL(LDY_ZPX, Y, 42);
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDA_ZPX, A, 42);
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDY_ZPX, Y, 42);
 }
 
 TEST(load_zpy_instrs)
@@ -79,7 +79,23 @@ TEST(load_zpy_instrs)
     PC = 0X00FF;
     Y = 0xFF;
     MEMORY[0x7F] = 42;
-    INSTR_CALL_AND_ASSERT_REG_VAL(LDX_ZPY, X, 42);
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDX_ZPY, X, 42);
+}
+
+TEST(load_abs_instrs)
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0X00FF;
+    MEMORY[0X00FF+0] = 0x34;
+    MEMORY[0X00FF+1] = 0x12;
+    MEMORY[0X00FF+2] = 0x34;
+    MEMORY[0X00FF+3] = 0x12;
+    MEMORY[0X00FF+4] = 0x34;
+    MEMORY[0X00FF+5] = 0x12;
+    MEMORY[0x1234] = 0x45;
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDA_ABS, A, 69);
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDX_ABS, X, 69);
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDY_ABS, Y, 69);
 }
 
 void tests_prologue()
