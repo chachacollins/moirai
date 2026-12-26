@@ -1,6 +1,18 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "cpu.c"
+
+typedef void(*test_fn)(void);
+
+#define TEST(fn) \
+    static void fn(void); \
+    static test_fn const fn##_ptr \
+        __attribute__((used, section("test_fns"))) = fn; \
+    static void fn(void)
+
+extern test_fn const __start_test_fns[];
+extern test_fn const __stop_test_fns[];
 
 #define MEMORY_SIZE (1 << 16)
 
@@ -29,7 +41,7 @@ static int number_of_tests_failed = 0;
         } else { number_of_tests_passed++; } \
     } while(0)
 
-void test_load_imm_instrs()
+TEST(test_load_imm_instrs)
 {
     memset(MEMORY, 0x45, MEMORY_SIZE);
     PC = 0X00FF;
@@ -38,7 +50,7 @@ void test_load_imm_instrs()
     INSTR_CALL_AND_ASSERT_REG_VAL(LDY_IMM, Y, 69);
 }
 
-void test_load_zp_instrs()
+TEST(test_load_zp_instrs)
 {
     memset(MEMORY, 0x45, MEMORY_SIZE);
     PC = 0X00FF;
@@ -51,7 +63,7 @@ void test_load_zp_instrs()
     INSTR_CALL_AND_ASSERT_REG_VAL(LDY_ZP, Y, 42);
 }
 
-void test_load_zpx_instrs()
+TEST(test_load_zpx_instrs)
 {
     memset(MEMORY, 0x80, MEMORY_SIZE);
     PC = 0X00FF;
@@ -61,7 +73,7 @@ void test_load_zpx_instrs()
     INSTR_CALL_AND_ASSERT_REG_VAL(LDY_ZPX, Y, 42);
 }
 
-void test_load_zpy_instrs()
+TEST(test_load_zpy_instrs)
 {
     memset(MEMORY, 0x80, MEMORY_SIZE);
     PC = 0X00FF;
@@ -73,6 +85,11 @@ void test_load_zpy_instrs()
 void tests_prologue()
 {
     RESET_FLAGS();
+}
+
+void tests_run()
+{
+    for (test_fn const *t = __start_test_fns; t < __stop_test_fns; (*t++)());
 }
 
 void tests_epilogue()
@@ -89,15 +106,7 @@ void tests_epilogue()
 int main(void)
 {
     tests_prologue();
-
-    test_load_imm_instrs();
-
-    test_load_zp_instrs();
-
-    test_load_zpx_instrs();
-
-    test_load_zpy_instrs();
-
+    tests_run();
     tests_epilogue();
     return 0;
 }
