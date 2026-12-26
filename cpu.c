@@ -57,6 +57,17 @@ CPUDEF void CLV()
     PS &= ~OVERFLOW_FLAG;
 }
 
+#define DE(R) \
+    CPUDEF void DE##R() \
+    {\
+        R--; \
+        set_zn(R); \
+    }\
+    typedef void de_##R##_semi_t
+
+DE(X);
+DE(Y);
+
 #define LD(R) \
         CPUDEF void LD##R##_IMM() \
         { \

@@ -75,6 +75,19 @@ TEST(clear_overflow_flag)
     CALL_INSTR_AND_ASSERT_FLAG_VAL(CLV, OVERFLOW_FLAG, 0);
 }
 
+
+TEST(decrement_x_instr)
+{
+    X = 70;
+    CALL_INSTR_AND_ASSERT_REG_VAL(DEX, X, 69);
+}
+
+TEST(decrement_y_instr)
+{
+    Y = 70;
+    CALL_INSTR_AND_ASSERT_REG_VAL(DEY, Y, 69);
+}
+
 TEST(load_imm_instrs)
 {
     memset(MEMORY, 0x45, MEMORY_SIZE);
