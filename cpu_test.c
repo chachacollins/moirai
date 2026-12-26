@@ -41,7 +41,7 @@ static int number_of_tests_failed = 0;
         } else { number_of_tests_passed++; } \
     } while(0)
 
-TEST(test_load_imm_instrs)
+TEST(load_imm_instrs)
 {
     memset(MEMORY, 0x45, MEMORY_SIZE);
     PC = 0X00FF;
@@ -50,7 +50,7 @@ TEST(test_load_imm_instrs)
     INSTR_CALL_AND_ASSERT_REG_VAL(LDY_IMM, Y, 69);
 }
 
-TEST(test_load_zp_instrs)
+TEST(load_zp_instrs)
 {
     memset(MEMORY, 0x45, MEMORY_SIZE);
     PC = 0X00FF;
@@ -63,7 +63,7 @@ TEST(test_load_zp_instrs)
     INSTR_CALL_AND_ASSERT_REG_VAL(LDY_ZP, Y, 42);
 }
 
-TEST(test_load_zpx_instrs)
+TEST(load_zpx_instrs)
 {
     memset(MEMORY, 0x80, MEMORY_SIZE);
     PC = 0X00FF;
@@ -73,7 +73,7 @@ TEST(test_load_zpx_instrs)
     INSTR_CALL_AND_ASSERT_REG_VAL(LDY_ZPX, Y, 42);
 }
 
-TEST(test_load_zpy_instrs)
+TEST(load_zpy_instrs)
 {
     memset(MEMORY, 0x80, MEMORY_SIZE);
     PC = 0X00FF;
