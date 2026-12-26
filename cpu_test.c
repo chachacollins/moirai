@@ -98,6 +98,61 @@ TEST(load_abs_instrs)
     CALL_INSTR_AND_ASSERT_REG_VAL(LDY_ABS, Y, 69);
 }
 
+TEST(load_absx_instrs)
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0X00FF;
+    X = 0x45;
+    MEMORY[0X00FF+0] = 0x34;
+    MEMORY[0X00FF+1] = 0x12;
+    MEMORY[0X00FF+2] = 0x34;
+    MEMORY[0X00FF+3] = 0x12;
+    MEMORY[0X00FF+4] = 0x34;
+    MEMORY[0X00FF+5] = 0x12;
+    MEMORY[0x1234 + X] = 0x45;
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDA_ABSX, A, 69);
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDY_ABSX, Y, 69);
+}
+
+TEST(load_absy_instrs)
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0X00FF;
+    Y = 0x45;
+    MEMORY[0X00FF+0] = 0x34;
+    MEMORY[0X00FF+1] = 0x12;
+    MEMORY[0X00FF+2] = 0x34;
+    MEMORY[0X00FF+3] = 0x12;
+    MEMORY[0X00FF+4] = 0x34;
+    MEMORY[0X00FF+5] = 0x12;
+    MEMORY[0x1234 + Y] = 0x45;
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDX_ABSY, X, 69);
+}
+
+TEST(load_indx_instr)
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0x00FF;
+    X = 10;
+    MEMORY[PC] = 0x00;
+    MEMORY[0X000A] = 0x34;
+    MEMORY[0X000B] = 0x12;
+    MEMORY[0x1234] = 69;
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDA_INDX, A, 69);
+}
+
+TEST(load_indy_instr)
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0x00FF;
+    Y = 10;
+    MEMORY[PC] = 0x00;
+    MEMORY[0x00] = 0x34;
+    MEMORY[0x01] = 0x12;
+    MEMORY[0x1234 + 10] = 69;
+    CALL_INSTR_AND_ASSERT_REG_VAL(LDA_INDY, A, 69);
+}
+
 void tests_prologue()
 {
     RESET_FLAGS();
