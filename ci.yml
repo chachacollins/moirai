@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux-gcc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v1
+      - name: install 3rd party build tools
+        run: |
+          sudo apt-get update
+      - name: build everything
+        run: |
+          $CC -o cpu_test cpu_test.c
+          ./cpu_test
+        env:
+          CC: gcc
+          CXX: g++
+  build-linux-clang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v1
+      - name: install 3rd party build tools
+        run: |
+          sudo apt-get update
+      - name: build everything
+        run: |
+          $CC -o cpu_test cpu_test.c
+          ./cpu_test
+        env:
+          CC: clang
+          CXX: clang++
+#TODO: introduce builds for other platforms
