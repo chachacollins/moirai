@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <stdint.h>
 
 typedef uint8_t   byte;
@@ -19,6 +20,25 @@ byte S, A, X, Y, PS;
 #define OVERFLOW_FLAG      0x20
 #define NEGATIVE_FLAG      0x80
 
+#define ADDR_LIST(X, R) \
+    X(R, ABS)\
+    X(R, ABSX)\
+    X(R, ABSY)\
+    X(R, IMM)\
+    X(R, IND)\
+    X(R, INDX)\
+    X(R, INDY)\
+    X(R, REL)\
+    X(R, ZP)\
+    X(R, ZPX)\
+    X(R, ZPY)
+
+enum Addressing {
+#define ENUM_ENTRY(R, addr) addr,
+    ADDR_LIST(ENUM_ENTRY, )
+#undef ENUM_ENTRY
+};
+
 byte read_byte(word addr);
 
 void write_byte(word addr, byte b);
@@ -37,63 +57,44 @@ static void set_zn(byte value)
     if (value & NEGATIVE_FLAG) PS |= NEGATIVE_FLAG;
 }
 
-CPUDEF void AND_IMM(void)
+static byte read_value_based_on_addressing(enum Addressing mode)
 {
-    A &= read_byte(PC++);
-    set_zn(A);
+    switch (mode) {
+        case ABS : return read_byte(fetch_word());
+        case ABSX: return read_byte(fetch_word() + X);
+        case ABSY: return read_byte(fetch_word() + Y);
+        case IMM : return read_byte(PC++);
+        case IND : assert(0 && "UNIMPLEMENTED");
+        case INDX: {
+            byte zp = read_byte(PC++) + X;
+            byte lo = read_byte(zp);
+            byte hi = read_byte((byte)(zp + 1));
+            return read_byte((word)((hi << 8) | lo));
+        }
+        case INDY: {
+            byte zp = read_byte(PC++);
+            byte lo = read_byte(zp);
+            byte hi = read_byte((byte)(zp + 1));
+            word base = (word)((hi << 8) | lo);
+            return read_byte((word)(base + Y));
+        }
+        case REL : assert(0 && "UNIMPLEMENTED");
+        case ZP  : return read_byte(read_byte(PC++));
+        case ZPX : return read_byte((byte)(read_byte(PC++) + X));
+        case ZPY : return read_byte((byte)(read_byte(PC++) + Y));
+        default: assert(0 && "UNREACHABLE");
+    }
 }
 
-CPUDEF void AND_ZP(void)
-{
-    A &= read_byte(read_byte(PC++));
-    set_zn(A);
-}
+#define AND(R, ADDR) \
+    CPUDEF void AND_##ADDR(void) \
+    { \
+        A &= read_value_based_on_addressing(ADDR); \
+        set_zn(A); \
+    }
 
-CPUDEF void AND_ZPX(void)
-{
-    byte addr = read_byte(PC++) + X;
-    A &= read_byte(addr);
-    set_zn(A);
-}
-
-CPUDEF void AND_ABS(void)
-{
-    A &= read_byte(fetch_word());
-    set_zn(A);
-}
-
-CPUDEF void AND_ABSX(void)
-{
-    word addr = fetch_word() + X;
-    A &= read_byte(addr);
-    set_zn(A);
-}
-
-CPUDEF void AND_ABSY(void)
-{
-    word addr = fetch_word() + Y;
-    A &= read_byte(addr);
-    set_zn(A);
-}
-
-CPUDEF void AND_INDX(void)
-{
-    byte zp = read_byte(PC++) + X;
-    byte lo = read_byte(zp);
-    byte hi = read_byte((byte)(zp + 1));
-    A &= read_byte((word)((hi << 8) | lo));
-    set_zn(A);
-}
-
-CPUDEF void AND_INDY(void)
-{
-    byte zp = read_byte(PC++);
-    byte lo = read_byte(zp);
-    byte hi = read_byte((byte)(zp + 1));
-    word base = (word)((hi << 8) | lo);
-    A &= read_byte((word)(base + Y)); 
-    set_zn(A);
-}
+ADDR_LIST(AND, )
+#undef AND
 
 CPUDEF void CLC(void)
 {
@@ -137,83 +138,17 @@ DE(Y);
 IN(X);
 IN(Y);
 
-#define LD(R) \
-        CPUDEF void LD##R##_IMM(void) \
-        { \
-            R = read_byte(PC++); \
-            set_zn(R); \
-        } \
-        CPUDEF void LD##R##_ZP(void) \
-        { \
-            R = read_byte(read_byte(PC++)); \
-            set_zn(R); \
-        } \
-        CPUDEF void LD##R##_ABS(void) \
-        { \
-            R = read_byte(fetch_word()); \
-            set_zn(R); \
-        } \
-        typedef void ld_##R##_imm_semi_t
+#define LD(R, ADDR) \
+    CPUDEF void LD##R##_##ADDR(void) \
+    { \
+        R = read_value_based_on_addressing(ADDR); \
+        set_zn(R); \
+    }
 
-#define LD_X_ADDRESSING(R) \
-        CPUDEF void LD##R##_ZPX(void) \
-        { \
-            byte addr = read_byte(PC++) + X; \
-            R = read_byte(addr); \
-            set_zn(R); \
-        } \
-        CPUDEF void LD##R##_ABSX(void) \
-        { \
-            word addr = fetch_word() + X; \
-            R = read_byte(addr); \
-            set_zn(R); \
-        } \
-        typedef void ld_##R##_x_semi_t
-
-#define LD_Y_ADDRESSING(R) \
-        CPUDEF void LD##R##_ABSY(void) \
-        { \
-            word addr = fetch_word() + Y; \
-            R = read_byte(addr); \
-            set_zn(R); \
-        } \
-        typedef void ld_##R##_y_semi_t
-
-LD(A);
-LD_X_ADDRESSING(A);
-LD_Y_ADDRESSING(A);
-
-CPUDEF void LDA_INDX(void)
-{
-    byte zp = read_byte(PC++) + X;
-    byte lo = read_byte(zp);
-    byte hi = read_byte((byte)(zp + 1));
-    A = read_byte((word)((hi << 8) | lo));
-    set_zn(A);
-}
-
-CPUDEF void LDA_INDY(void)
-{
-    byte zp = read_byte(PC++);
-    byte lo = read_byte(zp);
-    byte hi = read_byte((byte)(zp + 1));
-    word base = (word)((hi << 8) | lo);
-    A = read_byte((word)(base + Y)); 
-    set_zn(A);
-}
-
-LD(X);
-LD_Y_ADDRESSING(X);
-
-CPUDEF void LDX_ZPY(void)
-{
-    byte addr = read_byte(PC++) + Y;
-    X = read_byte(addr);
-    set_zn(X);
-}
-
-LD(Y);
-LD_X_ADDRESSING(Y);
+ADDR_LIST(LD, A)
+ADDR_LIST(LD, X)
+ADDR_LIST(LD, Y)
+#undef LD
 
 #define T(SRC, DST) \
         CPUDEF void T##SRC##DST(void) \

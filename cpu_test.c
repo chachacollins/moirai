@@ -71,13 +71,12 @@ TEST(and_zp_instr)
 
 TEST(and_zpx_instr)
 {
-    memset(MEMORY, 0x45, MEMORY_SIZE);
+    memset(MEMORY, 0x80, MEMORY_SIZE);
     PC = 0X00FF;
-    A = 0xF0;
-    X = 0x0A;
-    MEMORY[PC] = 0x00;
-    MEMORY[0x00+0x0A] = 0x0F;
-    CALL_INSTR_AND_ASSERT_REG_VAL(AND_ZPX, A, 0x00);
+    A = 0x0F;
+    X = 0xFF;
+    MEMORY[0x7F] = 0xF0;
+    CALL_INSTR_AND_ASSERT_REG_VAL(AND_ZPX, A, 0);
 }
 
 TEST(and_abs_instr)
