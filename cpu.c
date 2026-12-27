@@ -23,14 +23,14 @@ byte read_byte(word addr);
 
 void write_byte(word addr, byte b);
 
-CPUDEF word fetch_word(void)
+static word fetch_word(void)
 {
     byte lo = read_byte(PC++);
     byte hi = read_byte(PC++);
     return (word)((hi << 8) | lo);
 }
 
-CPUDEF void set_zn(byte value)
+static void set_zn(byte value)
 {
     PS &= ~(ZERO_FLAG | NEGATIVE_FLAG);
     if (value == 0) PS |= ZERO_FLAG;
