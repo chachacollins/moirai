@@ -248,17 +248,17 @@ TEST(transfer_y_to_a_instr)
     CALL_INSTR_AND_ASSERT_REG_VAL(TYA, A, 45);
 }
 
-void tests_prologue()
+void tests_prologue(void)
 {
     RESET_FLAGS();
 }
 
-void tests_run()
+void tests_run(void)
 {
     for (test_fn const *t = __start_test_fns; t < __stop_test_fns; (*t++)());
 }
 
-void tests_epilogue()
+void tests_epilogue(void)
 {
     int total_tests = number_of_tests_passed + number_of_tests_failed;
     if (total_tests == number_of_tests_passed) {

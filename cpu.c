@@ -23,7 +23,7 @@ byte read_byte(word addr);
 
 void write_byte(word addr, byte b);
 
-CPUDEF word fetch_word()
+CPUDEF word fetch_word(void)
 {
     byte lo = read_byte(PC++);
     byte hi = read_byte(PC++);
@@ -37,28 +37,28 @@ CPUDEF void set_zn(byte value)
     if (value & NEGATIVE_FLAG) PS |= NEGATIVE_FLAG;
 }
 
-CPUDEF void CLC()
+CPUDEF void CLC(void)
 {
     PS &= ~CARRY_FLAG;
 }
 
-CPUDEF void CLD()
+CPUDEF void CLD(void)
 {
     PS &= ~DECIMAL_MODE;
 }
 
-CPUDEF void CLI()
+CPUDEF void CLI(void)
 {
     PS &= ~INTERRUPT_DISABLE;
 }
 
-CPUDEF void CLV()
+CPUDEF void CLV(void)
 {
     PS &= ~OVERFLOW_FLAG;
 }
 
 #define DE(R) \
-    CPUDEF void DE##R() \
+    CPUDEF void DE##R(void) \
     {\
         R--; \
         set_zn(R); \
@@ -69,7 +69,7 @@ DE(X);
 DE(Y);
 
 #define IN(R) \
-    CPUDEF void IN##R() \
+    CPUDEF void IN##R(void) \
     {\
         R++; \
         set_zn(R); \
@@ -80,17 +80,17 @@ IN(X);
 IN(Y);
 
 #define LD(R) \
-        CPUDEF void LD##R##_IMM() \
+        CPUDEF void LD##R##_IMM(void) \
         { \
             R = read_byte(PC++); \
             set_zn(R); \
         } \
-        CPUDEF void LD##R##_ZP() \
+        CPUDEF void LD##R##_ZP(void) \
         { \
             R = read_byte(read_byte(PC++)); \
             set_zn(R); \
         } \
-        CPUDEF void LD##R##_ABS() \
+        CPUDEF void LD##R##_ABS(void) \
         { \
             R = read_byte(fetch_word()); \
             set_zn(R); \
@@ -98,13 +98,13 @@ IN(Y);
         typedef void ld_##R##_imm_semi_t
 
 #define LD_X_ADDRESSING(R) \
-        CPUDEF void LD##R##_ZPX() \
+        CPUDEF void LD##R##_ZPX(void) \
         { \
             byte addr = read_byte(PC++) + X; \
             R = read_byte(addr); \
             set_zn(R); \
         } \
-        CPUDEF void LD##R##_ABSX() \
+        CPUDEF void LD##R##_ABSX(void) \
         { \
             word addr = fetch_word() + X; \
             R = read_byte(addr); \
@@ -113,7 +113,7 @@ IN(Y);
         typedef void ld_##R##_x_semi_t
 
 #define LD_Y_ADDRESSING(R) \
-        CPUDEF void LD##R##_ABSY() \
+        CPUDEF void LD##R##_ABSY(void) \
         { \
             word addr = fetch_word() + Y; \
             R = read_byte(addr); \
@@ -125,7 +125,7 @@ LD(A);
 LD_X_ADDRESSING(A);
 LD_Y_ADDRESSING(A);
 
-CPUDEF void LDA_INDX()
+CPUDEF void LDA_INDX(void)
 {
     byte zp = read_byte(PC++) + X;
     byte lo = read_byte(zp);
@@ -134,7 +134,7 @@ CPUDEF void LDA_INDX()
     set_zn(A);
 }
 
-CPUDEF void LDA_INDY()
+CPUDEF void LDA_INDY(void)
 {
     byte zp = read_byte(PC++);
     byte lo = read_byte(zp);
@@ -147,7 +147,7 @@ CPUDEF void LDA_INDY()
 LD(X);
 LD_Y_ADDRESSING(X);
 
-CPUDEF void LDX_ZPY()
+CPUDEF void LDX_ZPY(void)
 {
     byte addr = read_byte(PC++) + Y;
     X = read_byte(addr);
@@ -158,14 +158,14 @@ LD(Y);
 LD_X_ADDRESSING(Y);
 
 #define T(SRC, DST) \
-        CPUDEF void T##SRC####DST() \
+        CPUDEF void T##SRC##DST(void) \
         {\
             DST = SRC; \
             set_zn(DST); \
         }\
-        typedef void t_##SRC####DST##_semi_t
+        typedef void t_##SRC##DST##_semi_t
 
-CPUDEF void NOP() {}
+CPUDEF void NOP(void) {}
 
 T(A,X);
 T(A,Y);
