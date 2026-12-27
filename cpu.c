@@ -37,6 +37,64 @@ static void set_zn(byte value)
     if (value & NEGATIVE_FLAG) PS |= NEGATIVE_FLAG;
 }
 
+CPUDEF void AND_IMM(void)
+{
+    A &= read_byte(PC++);
+    set_zn(A);
+}
+
+CPUDEF void AND_ZP(void)
+{
+    A &= read_byte(read_byte(PC++));
+    set_zn(A);
+}
+
+CPUDEF void AND_ZPX(void)
+{
+    byte addr = read_byte(PC++) + X;
+    A &= read_byte(addr);
+    set_zn(A);
+}
+
+CPUDEF void AND_ABS(void)
+{
+    A &= read_byte(fetch_word());
+    set_zn(A);
+}
+
+CPUDEF void AND_ABSX(void)
+{
+    word addr = fetch_word() + X;
+    A &= read_byte(addr);
+    set_zn(A);
+}
+
+CPUDEF void AND_ABSY(void)
+{
+    word addr = fetch_word() + Y;
+    A &= read_byte(addr);
+    set_zn(A);
+}
+
+CPUDEF void AND_INDX(void)
+{
+    byte zp = read_byte(PC++) + X;
+    byte lo = read_byte(zp);
+    byte hi = read_byte((byte)(zp + 1));
+    A &= read_byte((word)((hi << 8) | lo));
+    set_zn(A);
+}
+
+CPUDEF void AND_INDY(void)
+{
+    byte zp = read_byte(PC++);
+    byte lo = read_byte(zp);
+    byte hi = read_byte((byte)(zp + 1));
+    word base = (word)((hi << 8) | lo);
+    A &= read_byte((word)(base + Y)); 
+    set_zn(A);
+}
+
 CPUDEF void CLC(void)
 {
     PS &= ~CARRY_FLAG;

@@ -45,11 +45,101 @@ static int number_of_tests_failed = 0;
     do { \
         INSTR(); \
         if (REG != EXPECTED_VALUE) { \
-            fprintf(stderr, "\x1b[1;31mFAILED:(%s)\x1b[0m expected reg %s to have %u but instead has %u\n", \
-                    #INSTR, #REG, EXPECTED_VALUE, REG); \
+            fprintf(stderr, "\x1b[1;31mFAILED:%s:(%s):%d\x1b[0m expected reg %s to have %u but instead has %u\n", \
+                    __func__, #INSTR, __LINE__, #REG, EXPECTED_VALUE, REG); \
             number_of_tests_failed++; \
         } else { number_of_tests_passed++; } \
     } while(0)
+
+TEST(and_imm_instr)
+{
+    memset(MEMORY, 0x0F, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = 0xF0;
+    CALL_INSTR_AND_ASSERT_REG_VAL(AND_IMM, A, 0x00);
+}
+
+TEST(and_zp_instr)
+{
+    memset(MEMORY, 0x45, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = 0xF0;
+    MEMORY[PC] = 0x00;
+    MEMORY[0x00] = 0x0F;
+    CALL_INSTR_AND_ASSERT_REG_VAL(AND_ZP, A, 0x00);
+}
+
+TEST(and_zpx_instr)
+{
+    memset(MEMORY, 0x45, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = 0xF0;
+    X = 0x0A;
+    MEMORY[PC] = 0x00;
+    MEMORY[0x00+0x0A] = 0x0F;
+    CALL_INSTR_AND_ASSERT_REG_VAL(AND_ZPX, A, 0x00);
+}
+
+TEST(and_abs_instr)
+{
+    memset(MEMORY, 0x45, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = 0xF0;
+    MEMORY[PC+0] = 0x34;
+    MEMORY[PC+1] = 0x12;
+    MEMORY[0x1234] = 0x0F;
+    CALL_INSTR_AND_ASSERT_REG_VAL(AND_ABS, A, 0x00);
+}
+
+TEST(and_absx_instr)
+{
+    memset(MEMORY, 0x45, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = 0xF0;
+    X = 0x0A;
+    MEMORY[PC+0] = 0x34;
+    MEMORY[PC+1] = 0x12;
+    MEMORY[0x1234+0x0A] = 0x0F;
+    CALL_INSTR_AND_ASSERT_REG_VAL(AND_ABSX, A, 0x00);
+}
+
+TEST(and_absy_instr)
+{
+    memset(MEMORY, 0x45, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = 0xF0;
+    Y = 0x0A;
+    MEMORY[PC+0] = 0x34;
+    MEMORY[PC+1] = 0x12;
+    MEMORY[0x1234+0x0A] = 0x0F;
+    CALL_INSTR_AND_ASSERT_REG_VAL(AND_ABSY, A, 0x00);
+}
+
+TEST(and_indx_instr)
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0x00FF;
+    X = 10;
+    A = 0xF0;
+    MEMORY[PC] = 0x00;
+    MEMORY[0X000A] = 0x34;
+    MEMORY[0X000B] = 0x12;
+    MEMORY[0x1234] = 0x0F;
+    CALL_INSTR_AND_ASSERT_REG_VAL(AND_INDX, A, 0);
+}
+
+TEST(and_indy_instr)
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0x00FF;
+    Y = 10;
+    A = 0xF0;
+    MEMORY[PC] = 0x00;
+    MEMORY[0x00] = 0x34;
+    MEMORY[0x01] = 0x12;
+    MEMORY[0x1234 + 10] = 0x0F;
+    CALL_INSTR_AND_ASSERT_REG_VAL(AND_INDY, A, 0);
+}
 
 TEST(clear_carry_flag)
 {
