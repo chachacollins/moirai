@@ -35,8 +35,8 @@ static int number_of_tests_failed = 0;
     do { \
         INSTR(); \
         if ((PS & FLAG) != EXPECTED_VALUE) { \
-            fprintf(stderr, "\x1b[1;31mFAILED:(%s)\x1b[0m expected flag %s to have %u but instead has %u\n", \
-                    #INSTR, #FLAG, EXPECTED_VALUE, (PS & FLAG)); \
+            fprintf(stderr, "\x1b[1;31mFAILED:%s:(%s):%d\x1b[0m expected flag %s to have %u but instead has %u\n", \
+                    __func__, #INSTR, __LINE__, #FLAG, EXPECTED_VALUE, (PS & FLAG)); \
             number_of_tests_failed++; \
         } else { number_of_tests_passed++; } \
     } while(0)
