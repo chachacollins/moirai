@@ -17,7 +17,7 @@ byte S, A, X, Y, PS;
 #define INTERRUPT_DISABLE  0x04
 #define DECIMAL_MODE       0x08
 #define BRK                0x10
-#define OVERFLOW_FLAG      0x20
+#define OVERFLOW_FLAG      0x40
 #define NEGATIVE_FLAG      0x80
 
 #define ADDR_LIST(X, R) \
@@ -57,6 +57,12 @@ static void set_zn(byte value)
     if (value & NEGATIVE_FLAG) PS |= NEGATIVE_FLAG;
 }
 
+static void set_overflow(byte reg, byte x, byte y)
+{
+    PS &= ~(OVERFLOW_FLAG | CARRY_FLAG);
+    if ((reg ^ x ^ y) >> 7) PS |= (OVERFLOW_FLAG | CARRY_FLAG);
+}
+
 static byte read_value_based_on_addressing(enum Addressing mode)
 {
     switch (mode) {
@@ -85,6 +91,19 @@ static byte read_value_based_on_addressing(enum Addressing mode)
         default: assert(0 && "UNREACHABLE");
     }
 }
+
+#define ADC(R, ADDR) \
+    CPUDEF void ADC_##ADDR(void) \
+    { \
+        byte v = read_value_based_on_addressing(ADDR);\
+        byte u = A;\
+        A = u + v + !!(PS & CARRY_FLAG);\
+        set_overflow(A, u, v);\
+        set_zn(A);\
+    }
+
+ADDR_LIST(ADC, )
+#undef ADC
 
 #define AND(R, ADDR) \
     CPUDEF void AND_##ADDR(void) \

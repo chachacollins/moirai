@@ -34,9 +34,9 @@ static int number_of_tests_failed = 0;
 #define CALL_INSTR_AND_ASSERT_FLAG_VAL(INSTR, FLAG, EXPECTED_VALUE) \
     do { \
         INSTR(); \
-        if ((PS & FLAG) != EXPECTED_VALUE) { \
+        if (!!(PS & FLAG) != !!(EXPECTED_VALUE))  { \
             fprintf(stderr, "\x1b[1;31mFAILED:%s:(%s):%d\x1b[0m expected flag %s to have %u but instead has %u\n", \
-                    __func__, #INSTR, __LINE__, #FLAG, EXPECTED_VALUE, (PS & FLAG)); \
+                    __func__, #INSTR, __LINE__, #FLAG, EXPECTED_VALUE, !!(PS & FLAG)); \
             number_of_tests_failed++; \
         } else { number_of_tests_passed++; } \
     } while(0)
@@ -50,6 +50,26 @@ static int number_of_tests_failed = 0;
             number_of_tests_failed++; \
         } else { number_of_tests_passed++; } \
     } while(0)
+
+TEST(adc_no_overflow)
+{
+    memset(MEMORY, 68, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = 1;
+    CALL_INSTR_AND_ASSERT_FLAG_VAL(ADC_IMM, CARRY_FLAG, 0);
+    A = 1;
+    CALL_INSTR_AND_ASSERT_FLAG_VAL(ADC_IMM, OVERFLOW_FLAG, 0);
+}
+
+TEST(adc_with_overflow)
+{
+    memset(MEMORY, UINT8_MAX, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = UINT8_MAX;
+    CALL_INSTR_AND_ASSERT_FLAG_VAL(ADC_IMM, CARRY_FLAG, 1);
+    A = UINT8_MAX;
+    CALL_INSTR_AND_ASSERT_FLAG_VAL(ADC_IMM, OVERFLOW_FLAG, 1);
+}
 
 TEST(and_imm_instr)
 {
