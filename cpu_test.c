@@ -71,6 +71,96 @@ TEST(adc_with_overflow)
     CALL_INSTR_AND_ASSERT_FLAG_VAL(ADC_IMM, OVERFLOW_FLAG, 1);
 }
 
+TEST(adc_imm_instr)
+{
+    RESET_FLAGS();
+    memset(MEMORY, 0x41, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = 0x04;
+    CALL_INSTR_AND_ASSERT_REG_VAL(ADC_IMM, A, 0x45);
+}
+
+TEST(adc_zp_instr)
+{
+    memset(MEMORY, 0x42, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = 0x04;
+    MEMORY[PC] = 0x00;
+    MEMORY[0x00] = 0x41;
+    CALL_INSTR_AND_ASSERT_REG_VAL(ADC_ZP, A, 0x45);
+}
+
+TEST(adc_zpx_instr)
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = 0x41;
+    X = 0xFF;
+    MEMORY[0x7F] = 0x04;
+    CALL_INSTR_AND_ASSERT_REG_VAL(ADC_ZPX, A, 0x45);
+}
+
+TEST(adc_abs_instr)
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = 0x41;
+    MEMORY[PC+0] = 0x34;
+    MEMORY[PC+1] = 0x12;
+    MEMORY[0x1234] = 0x04;
+    CALL_INSTR_AND_ASSERT_REG_VAL(ADC_ABS, A, 0x45);
+}
+
+TEST(adc_absx_instr)
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = 0x41;
+    X = 0x0A;
+    MEMORY[PC+0] = 0x34;
+    MEMORY[PC+1] = 0x12;
+    MEMORY[0x1234+0x0A] = 0x04;
+    CALL_INSTR_AND_ASSERT_REG_VAL(ADC_ABSX, A, 0x45);
+}
+
+TEST(adc_absy_instr)
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0X00FF;
+    A = 0x41;
+    Y = 0x0A;
+    MEMORY[PC+0] = 0x34;
+    MEMORY[PC+1] = 0x12;
+    MEMORY[0x1234+0x0A] = 0x04;
+    CALL_INSTR_AND_ASSERT_REG_VAL(ADC_ABSY, A, 0x45);
+}
+
+TEST(adc_indx_instr)
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0x00FF;
+    X = 10;
+    A = 0x41;
+    MEMORY[PC] = 0x00;
+    MEMORY[0X000A] = 0x34;
+    MEMORY[0X000B] = 0x12;
+    MEMORY[0x1234] = 0x04;
+    CALL_INSTR_AND_ASSERT_REG_VAL(ADC_INDX, A, 0x45);
+}
+
+TEST(adc_indy_instr)
+{
+    memset(MEMORY, 0x80, MEMORY_SIZE);
+    PC = 0x00FF;
+    Y = 10;
+    A = 0x41;
+    MEMORY[PC] = 0x00;
+    MEMORY[0x00] = 0x34;
+    MEMORY[0x01] = 0x12;
+    MEMORY[0x1234 + 10] = 0x04;
+    CALL_INSTR_AND_ASSERT_REG_VAL(ADC_INDY, A, 0x45);
+}
+
 TEST(and_imm_instr)
 {
     memset(MEMORY, 0x0F, MEMORY_SIZE);
