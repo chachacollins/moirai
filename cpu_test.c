@@ -51,6 +51,36 @@ static int number_of_tests_failed = 0;
         } else { number_of_tests_passed++; } \
     } while(0)
 
+typedef struct {
+    byte memory_val, A, X, Y;
+    word PC;
+} TestParams;
+
+//TODO: introduce more setup helper functions
+
+static void _setup_imm_test(TestParams tp)
+{
+    RESET_FLAGS();
+    memset(MEMORY, tp.memory_val, MEMORY_SIZE);
+    PC = tp.PC;
+    A = tp.A;
+    X = tp.X;
+    Y = tp.Y;
+}
+
+static void _setup_zp_test(word zp_addr, byte zp_val, TestParams tp)
+{
+    _setup_imm_test(tp);
+    MEMORY[PC] = zp_addr;
+    MEMORY[zp_addr] = zp_val;
+}
+
+#define setup_imm_test(...) \
+    _setup_imm_test((TestParams){.PC = 0x00FF, __VA_ARGS__});
+
+#define setup_zp_test(zp_addr, zp_val, ...) \
+    _setup_zp_test(zp_addr, zp_val, (TestParams){.PC = 0x00FF, __VA_ARGS__});
+
 TEST(adc_no_overflow)
 {
     memset(MEMORY, 68, MEMORY_SIZE);
@@ -73,20 +103,13 @@ TEST(adc_with_overflow)
 
 TEST(adc_imm_instr)
 {
-    RESET_FLAGS();
-    memset(MEMORY, 0x41, MEMORY_SIZE);
-    PC = 0X00FF;
-    A = 0x04;
+    setup_imm_test(.memory_val = 0x41, .A = 0x04);
     CALL_INSTR_AND_ASSERT_REG_VAL(ADC_IMM, A, 0x45);
 }
 
 TEST(adc_zp_instr)
 {
-    memset(MEMORY, 0x42, MEMORY_SIZE);
-    PC = 0X00FF;
-    A = 0x04;
-    MEMORY[PC] = 0x00;
-    MEMORY[0x00] = 0x41;
+    setup_zp_test(0x00, 0x41, .A = 0x04, .memory_val = 0x42);
     CALL_INSTR_AND_ASSERT_REG_VAL(ADC_ZP, A, 0x45);
 }
 
@@ -163,9 +186,7 @@ TEST(adc_indy_instr)
 
 TEST(and_imm_instr)
 {
-    memset(MEMORY, 0x0F, MEMORY_SIZE);
-    PC = 0X00FF;
-    A = 0xF0;
+    setup_imm_test(.memory_val = 0x0F, .A = 0xF0);
     CALL_INSTR_AND_ASSERT_REG_VAL(AND_IMM, A, 0x00);
 }
 
@@ -301,8 +322,7 @@ TEST(increment_y_instr)
 
 TEST(load_imm_instrs)
 {
-    memset(MEMORY, 0x45, MEMORY_SIZE);
-    PC = 0X00FF;
+    setup_imm_test(.memory_val = 0x45);
     CALL_INSTR_AND_ASSERT_REG_VAL(LDA_IMM, A, 69);
     CALL_INSTR_AND_ASSERT_REG_VAL(LDX_IMM, X, 69);
     CALL_INSTR_AND_ASSERT_REG_VAL(LDY_IMM, Y, 69);
