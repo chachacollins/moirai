@@ -232,6 +232,14 @@ CPUDEF void PLA(void)
     S++;
 }
 
+CPUDEF void PLP(void)
+{
+    word addr = STACK_ADDR(S);
+    assert(STACK_BOT <= addr && addr <= STACK_TOP);
+    P = read_byte(addr);
+    S++;
+}
+
 T(A,X);
 T(A,Y);
 T(S,X);

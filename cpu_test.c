@@ -62,7 +62,7 @@ static int number_of_tests_failed = 0;
     } while(0)
 
 typedef struct {
-    byte memory_val, A, X, Y;
+    byte memory_val, A, X, Y, P;
     word PC;
 } TestParams;
 
@@ -77,6 +77,7 @@ static void _setup_tests(TestParams tp)
     A = tp.A;
     X = tp.X;
     Y = tp.Y;
+    P = tp.P;
 }
 
 static void _setup_zp_test(word zp_addr, byte zp_val, TestParams tp)
@@ -552,6 +553,12 @@ TEST(pla_instr)
 {
     setup_test(.A = 0x45, .memory_val = 0x69);
     CALL_INSTR_AND_ASSERT_REG_VAL(PLA, A, 0x69);
+}
+
+TEST(plp_instr)
+{
+    setup_test(.P = 0x45, .memory_val = 0x69);
+    CALL_INSTR_AND_ASSERT_REG_VAL(PLP, P, 0x69);
 }
 
 TEST(transfer_a_to_x_instr)
