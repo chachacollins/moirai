@@ -223,6 +223,15 @@ CPUDEF void PHP(void)
     S--;
 }
 
+CPUDEF void PLA(void)
+{
+    word addr = STACK_ADDR(S);
+    assert(STACK_BOT <= addr && addr <= STACK_TOP);
+    A = read_byte(addr);
+    set_zn(A);
+    S++;
+}
+
 T(A,X);
 T(A,Y);
 T(S,X);

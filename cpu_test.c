@@ -548,6 +548,12 @@ TEST(php_instr)
     CALL_INSTR_AND_ASSERT_MEM_VAL(PHA, 0x01FF, 0x45);
 }
 
+TEST(pla_instr)
+{
+    setup_test(.A = 0x45, .memory_val = 0x69);
+    CALL_INSTR_AND_ASSERT_REG_VAL(PLA, A, 0x69);
+}
+
 TEST(transfer_a_to_x_instr)
 {
     A = 45;
