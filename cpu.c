@@ -1,6 +1,8 @@
 #include <assert.h>
 #include <stdint.h>
 
+//TODO: add cycles for the instructions
+
 typedef uint8_t   byte;
 typedef uint16_t  word;
 
@@ -19,6 +21,10 @@ byte S, A, X, Y, PS;
 #define BRK                0x10
 #define OVERFLOW_FLAG      0x40
 #define NEGATIVE_FLAG      0x80
+
+#define STACK_TOP 0x01FF
+#define STACK_BOT 0x0100
+#define SET_STACK() S = 0xFF
 
 #define ADDR_LIST(X, R) \
     X(R, ABS)\
@@ -198,6 +204,14 @@ CPUDEF void NOP(void) {}
 
 ADDR_LIST(ORA, )
 #undef ORA
+
+CPUDEF void PHA(void)
+{
+    word addr = (word)(0x01 << 8) | S;
+    assert(STACK_BOT < addr && addr <= STACK_TOP);
+    write_byte(addr, A);
+    S--;
+}
 
 T(A,X);
 T(A,Y);

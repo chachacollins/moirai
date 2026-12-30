@@ -41,6 +41,16 @@ static int number_of_tests_failed = 0;
         } else { number_of_tests_passed++; } \
     } while(0)
 
+#define CALL_INSTR_AND_ASSERT_MEM_VAL(INSTR, MEM, EXPECTED_VALUE) \
+    do { \
+        INSTR(); \
+        if (MEMORY[MEM] != EXPECTED_VALUE) { \
+            fprintf(stderr, "\x1b[1;31mFAILED:%s:(%s):%d\x1b[0m expected addr %0x to have %u but instead has %u\n", \
+                    __func__, #INSTR, __LINE__, MEM, EXPECTED_VALUE, MEMORY[MEM]); \
+            number_of_tests_failed++; \
+        } else { number_of_tests_passed++; } \
+    } while(0)
+
 #define CALL_INSTR_AND_ASSERT_REG_VAL(INSTR, REG, EXPECTED_VALUE) \
     do { \
         INSTR(); \
@@ -58,8 +68,9 @@ typedef struct {
 
 //TODO: introduce more setup helper functions
 
-static void _setup_imm_test(TestParams tp)
+static void _setup_tests(TestParams tp)
 {
+    SET_STACK();
     RESET_FLAGS();
     memset(MEMORY, tp.memory_val, MEMORY_SIZE);
     PC = tp.PC;
@@ -70,21 +81,21 @@ static void _setup_imm_test(TestParams tp)
 
 static void _setup_zp_test(word zp_addr, byte zp_val, TestParams tp)
 {
-    _setup_imm_test(tp);
+    _setup_tests(tp);
     MEMORY[PC] = zp_addr;
     MEMORY[(byte)zp_addr] = zp_val;
 }
 
 static void _setup_zpx_test(word zp_addr, byte zp_val, TestParams tp)
 {
-    _setup_imm_test(tp);
+    _setup_tests(tp);
     MEMORY[PC] = zp_addr;
     MEMORY[(byte)(zp_addr + X)] = zp_val;
 }
 
 static void _setup_abs_test(word abs_addr, byte abs_val, TestParams tp)
 {
-    _setup_imm_test(tp);
+    _setup_tests(tp);
     MEMORY[PC+0] = (byte)(abs_addr & 0XFF);
     MEMORY[PC+1] = (byte)((abs_addr >> 8) & 0XFF);
     MEMORY[abs_addr] = abs_val;
@@ -92,7 +103,7 @@ static void _setup_abs_test(word abs_addr, byte abs_val, TestParams tp)
 
 static void _setup_absx_test(word abs_addr, byte abs_val, TestParams tp)
 {
-    _setup_imm_test(tp);
+    _setup_tests(tp);
     MEMORY[PC+0] = (byte)(abs_addr & 0XFF);
     MEMORY[PC+1] = (byte)((abs_addr >> 8) & 0XFF);
     MEMORY[abs_addr+X] = abs_val;
@@ -100,7 +111,7 @@ static void _setup_absx_test(word abs_addr, byte abs_val, TestParams tp)
 
 static void _setup_absy_test(word abs_addr, byte abs_val, TestParams tp)
 {
-    _setup_imm_test(tp);
+    _setup_tests(tp);
     MEMORY[PC+0] = (byte)(abs_addr & 0XFF);
     MEMORY[PC+1] = (byte)((abs_addr >> 8) & 0XFF);
     MEMORY[abs_addr+Y] = abs_val;
@@ -109,7 +120,7 @@ static void _setup_absy_test(word abs_addr, byte abs_val, TestParams tp)
 
 static void _setup_indx_test(byte indx_addr, byte indx_val, TestParams tp)
 {
-    _setup_imm_test(tp);
+    _setup_tests(tp);
     MEMORY[PC] = indx_addr;
     word addr = indx_addr + X;
     MEMORY[addr] = 0x34;
@@ -119,16 +130,18 @@ static void _setup_indx_test(byte indx_addr, byte indx_val, TestParams tp)
 
 static void _setup_indy_test(byte indy_addr, byte indy_val, TestParams tp)
 {
-    _setup_imm_test(tp);
+    _setup_tests(tp);
     MEMORY[PC] = indy_addr;
     MEMORY[indy_addr]   = 0x34;
     MEMORY[indy_addr+1] = 0x12;
     MEMORY[0x1234 + Y]  = indy_val;
 }
 
+#define setup_test(...) \
+    _setup_tests((TestParams){.PC = 0x00FF, __VA_ARGS__});
 
 #define setup_imm_test(...) \
-    _setup_imm_test((TestParams){.PC = 0x00FF, __VA_ARGS__});
+    _setup_tests((TestParams){.PC = 0x00FF, __VA_ARGS__});
 
 #define setup_zp_test(zp_addr, zp_val, ...) \
     _setup_zp_test(zp_addr, zp_val, (TestParams){.PC = 0x00FF, __VA_ARGS__});
@@ -523,6 +536,12 @@ TEST(ora_indy_instr)
     CALL_INSTR_AND_ASSERT_REG_VAL(ORA_INDY, A, 0xFF);
 }
 
+TEST(pha_instr)
+{
+    setup_test(.A = 0x45);
+    CALL_INSTR_AND_ASSERT_MEM_VAL(PHA, 0x01FF, 0x45);
+}
+
 TEST(transfer_a_to_x_instr)
 {
     A = 45;
@@ -561,6 +580,7 @@ TEST(transfer_y_to_a_instr)
 
 void tests_prologue(void)
 {
+    SET_STACK();
     RESET_FLAGS();
 }
 
