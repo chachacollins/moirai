@@ -34,9 +34,9 @@ static int number_of_tests_failed = 0;
 #define CALL_INSTR_AND_ASSERT_FLAG_VAL(INSTR, FLAG, EXPECTED_VALUE) \
     do { \
         INSTR(); \
-        if (!!(PS & FLAG) != !!(EXPECTED_VALUE))  { \
+        if (!!(P & FLAG) != !!(EXPECTED_VALUE))  { \
             fprintf(stderr, "\x1b[1;31mFAILED:%s:(%s):%d\x1b[0m expected flag %s to have %u but instead has %u\n", \
-                    __func__, #INSTR, __LINE__, #FLAG, EXPECTED_VALUE, !!(PS & FLAG)); \
+                    __func__, #INSTR, __LINE__, #FLAG, EXPECTED_VALUE, !!(P & FLAG)); \
             number_of_tests_failed++; \
         } else { number_of_tests_passed++; } \
     } while(0)
@@ -282,25 +282,25 @@ TEST(and_indy_instr)
 
 TEST(clear_carry_flag)
 {
-    PS = 0xFF;
+    P = 0xFF;
     CALL_INSTR_AND_ASSERT_FLAG_VAL(CLC, CARRY_FLAG, 0);
 }
 
 TEST(clear_decimal_mode)
 {
-    PS = 0xFF;
+    P = 0xFF;
     CALL_INSTR_AND_ASSERT_FLAG_VAL(CLD, DECIMAL_MODE, 0);
 }
 
 TEST(clear_interrupt_disable)
 {
-    PS = 0xFF;
+    P = 0xFF;
     CALL_INSTR_AND_ASSERT_FLAG_VAL(CLI, INTERRUPT_DISABLE, 0);
 }
 
 TEST(clear_overflow_flag)
 {
-    PS = 0xFF;
+    P = 0xFF;
     CALL_INSTR_AND_ASSERT_FLAG_VAL(CLV, OVERFLOW_FLAG, 0);
 }
 
@@ -539,6 +539,12 @@ TEST(ora_indy_instr)
 TEST(pha_instr)
 {
     setup_test(.A = 0x45);
+    CALL_INSTR_AND_ASSERT_MEM_VAL(PHA, 0x01FF, 0x45);
+}
+
+TEST(php_instr)
+{
+    P = 0x45;
     CALL_INSTR_AND_ASSERT_MEM_VAL(PHA, 0x01FF, 0x45);
 }
 

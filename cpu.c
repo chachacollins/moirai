@@ -11,9 +11,9 @@ typedef uint16_t  word;
 #endif
 
 word PC;
-byte S, A, X, Y, PS;
+byte S, A, X, Y, P;
 
-#define RESET_FLAGS() PS = 0x00
+#define RESET_FLAGS() P = 0x00
 #define CARRY_FLAG         0x01
 #define ZERO_FLAG          0x02
 #define INTERRUPT_DISABLE  0x04
@@ -58,15 +58,15 @@ static word fetch_word(void)
 
 static void set_zn(byte value)
 {
-    PS &= ~(ZERO_FLAG | NEGATIVE_FLAG);
-    if (value == 0) PS |= ZERO_FLAG;
-    if (value & NEGATIVE_FLAG) PS |= NEGATIVE_FLAG;
+    P &= ~(ZERO_FLAG | NEGATIVE_FLAG);
+    if (value == 0) P |= ZERO_FLAG;
+    if (value & NEGATIVE_FLAG) P |= NEGATIVE_FLAG;
 }
 
 static void set_overflow(byte reg, byte x, byte y)
 {
-    PS &= ~(OVERFLOW_FLAG | CARRY_FLAG);
-    if ((reg ^ x ^ y) >> 7) PS |= (OVERFLOW_FLAG | CARRY_FLAG);
+    P &= ~(OVERFLOW_FLAG | CARRY_FLAG);
+    if ((reg ^ x ^ y) >> 7) P |= (OVERFLOW_FLAG | CARRY_FLAG);
 }
 
 static byte read_value_based_on_addressing(enum Addressing mode)
@@ -103,7 +103,7 @@ static byte read_value_based_on_addressing(enum Addressing mode)
     { \
         byte v = read_value_based_on_addressing(ADDR);\
         byte u = A;\
-        A = u + v + !!(PS & CARRY_FLAG);\
+        A = u + v + !!(P & CARRY_FLAG);\
         set_overflow(A, u, v);\
         set_zn(A);\
     }
@@ -123,22 +123,22 @@ ADDR_LIST(AND, )
 
 CPUDEF void CLC(void)
 {
-    PS &= ~CARRY_FLAG;
+    P &= ~CARRY_FLAG;
 }
 
 CPUDEF void CLD(void)
 {
-    PS &= ~DECIMAL_MODE;
+    P &= ~DECIMAL_MODE;
 }
 
 CPUDEF void CLI(void)
 {
-    PS &= ~INTERRUPT_DISABLE;
+    P &= ~INTERRUPT_DISABLE;
 }
 
 CPUDEF void CLV(void)
 {
-    PS &= ~OVERFLOW_FLAG;
+    P &= ~OVERFLOW_FLAG;
 }
 
 #define DE(R) \
@@ -205,11 +205,21 @@ CPUDEF void NOP(void) {}
 ADDR_LIST(ORA, )
 #undef ORA
 
+#define STACK_ADDR(s) (word)(0x01 << 8) | S
+
 CPUDEF void PHA(void)
 {
-    word addr = (word)(0x01 << 8) | S;
-    assert(STACK_BOT < addr && addr <= STACK_TOP);
+    word addr = STACK_ADDR(S);
+    assert(STACK_BOT <= addr && addr <= STACK_TOP);
     write_byte(addr, A);
+    S--;
+}
+
+CPUDEF void PHP(void)
+{
+    word addr = STACK_ADDR(S);
+    assert(STACK_BOT <= addr && addr <= STACK_TOP);
+    write_byte(addr, P);
     S--;
 }
 
