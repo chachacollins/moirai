@@ -561,6 +561,24 @@ TEST(plp_instr)
     CALL_INSTR_AND_ASSERT_REG_VAL(PLP, P, 0x69);
 }
 
+TEST(sec_instr)
+{
+    setup_test();
+    CALL_INSTR_AND_ASSERT_FLAG_VAL(SEC, CARRY_FLAG, 1);
+}
+
+TEST(sed_instr)
+{
+    setup_test();
+    CALL_INSTR_AND_ASSERT_FLAG_VAL(SED, DECIMAL_MODE, 1);
+}
+
+TEST(sei_instr)
+{
+    setup_test();
+    CALL_INSTR_AND_ASSERT_FLAG_VAL(SEI, INTERRUPT_DISABLE, 1);
+}
+
 TEST(transfer_a_to_x_instr)
 {
     A = 45;

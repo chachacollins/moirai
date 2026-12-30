@@ -240,6 +240,21 @@ CPUDEF void PLP(void)
     S++;
 }
 
+CPUDEF void SEC(void)
+{
+    P |= CARRY_FLAG;
+}
+
+CPUDEF void SED(void)
+{
+    P |= DECIMAL_MODE;
+}
+
+CPUDEF void SEI(void)
+{
+    P |= INTERRUPT_DISABLE;
+}
+
 T(A,X);
 T(A,Y);
 T(S,X);
