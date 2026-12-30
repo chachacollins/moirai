@@ -72,14 +72,84 @@ static void _setup_zp_test(word zp_addr, byte zp_val, TestParams tp)
 {
     _setup_imm_test(tp);
     MEMORY[PC] = zp_addr;
-    MEMORY[zp_addr] = zp_val;
+    MEMORY[(byte)zp_addr] = zp_val;
 }
+
+static void _setup_zpx_test(word zp_addr, byte zp_val, TestParams tp)
+{
+    _setup_imm_test(tp);
+    MEMORY[PC] = zp_addr;
+    MEMORY[(byte)(zp_addr + X)] = zp_val;
+}
+
+static void _setup_abs_test(word abs_addr, byte abs_val, TestParams tp)
+{
+    _setup_imm_test(tp);
+    MEMORY[PC+0] = (byte)(abs_addr & 0XFF);
+    MEMORY[PC+1] = (byte)((abs_addr >> 8) & 0XFF);
+    MEMORY[abs_addr] = abs_val;
+}
+
+static void _setup_absx_test(word abs_addr, byte abs_val, TestParams tp)
+{
+    _setup_imm_test(tp);
+    MEMORY[PC+0] = (byte)(abs_addr & 0XFF);
+    MEMORY[PC+1] = (byte)((abs_addr >> 8) & 0XFF);
+    MEMORY[abs_addr+X] = abs_val;
+}
+
+static void _setup_absy_test(word abs_addr, byte abs_val, TestParams tp)
+{
+    _setup_imm_test(tp);
+    MEMORY[PC+0] = (byte)(abs_addr & 0XFF);
+    MEMORY[PC+1] = (byte)((abs_addr >> 8) & 0XFF);
+    MEMORY[abs_addr+Y] = abs_val;
+}
+
+
+static void _setup_indx_test(byte indx_addr, byte indx_val, TestParams tp)
+{
+    _setup_imm_test(tp);
+    MEMORY[PC] = indx_addr;
+    word addr = indx_addr + X;
+    MEMORY[addr] = 0x34;
+    MEMORY[addr+1] = 0x12;
+    MEMORY[0x1234] = indx_val;
+}
+
+static void _setup_indy_test(byte indy_addr, byte indy_val, TestParams tp)
+{
+    _setup_imm_test(tp);
+    MEMORY[PC] = indy_addr;
+    MEMORY[indy_addr]   = 0x34;
+    MEMORY[indy_addr+1] = 0x12;
+    MEMORY[0x1234 + Y]  = indy_val;
+}
+
 
 #define setup_imm_test(...) \
     _setup_imm_test((TestParams){.PC = 0x00FF, __VA_ARGS__});
 
 #define setup_zp_test(zp_addr, zp_val, ...) \
     _setup_zp_test(zp_addr, zp_val, (TestParams){.PC = 0x00FF, __VA_ARGS__});
+
+#define setup_zpx_test(zp_addr, zp_val, ...) \
+    _setup_zpx_test(zp_addr, zp_val, (TestParams){.PC = 0x00FF, __VA_ARGS__});
+
+#define setup_abs_test(abs_addr, abs_val, ...) \
+    _setup_abs_test(abs_addr, abs_val, (TestParams){.PC = 0x00FF, __VA_ARGS__});
+
+#define setup_absx_test(abs_addr, abs_val, ...) \
+    _setup_absx_test(abs_addr, abs_val, (TestParams){.PC = 0x00FF, __VA_ARGS__});
+
+#define setup_absy_test(abs_addr, abs_val, ...) \
+    _setup_absy_test(abs_addr, abs_val, (TestParams){.PC = 0x00FF, __VA_ARGS__});
+
+#define setup_indx_test(indx_addr, indx_val, ...) \
+    _setup_indx_test(indx_addr, indx_val, (TestParams){.PC = 0x00FF, __VA_ARGS__})
+
+#define setup_indy_test(indy_addr, indy_val, ...) \
+    _setup_indy_test(indy_addr, indy_val, (TestParams){.PC = 0x00FF, __VA_ARGS__})
 
 TEST(adc_no_overflow)
 {
@@ -115,72 +185,37 @@ TEST(adc_zp_instr)
 
 TEST(adc_zpx_instr)
 {
-    memset(MEMORY, 0x80, MEMORY_SIZE);
-    PC = 0X00FF;
-    A = 0x41;
-    X = 0xFF;
-    MEMORY[0x7F] = 0x04;
+    setup_zpx_test(0x80, 0x04, .memory_val = 0x80, .A = 0x41, .X = 0xFF);
     CALL_INSTR_AND_ASSERT_REG_VAL(ADC_ZPX, A, 0x45);
 }
 
 TEST(adc_abs_instr)
 {
-    memset(MEMORY, 0x80, MEMORY_SIZE);
-    PC = 0X00FF;
-    A = 0x41;
-    MEMORY[PC+0] = 0x34;
-    MEMORY[PC+1] = 0x12;
-    MEMORY[0x1234] = 0x04;
+    setup_abs_test(0x1234, 0x04, .A = 0x41, .memory_val = 0x80);
     CALL_INSTR_AND_ASSERT_REG_VAL(ADC_ABS, A, 0x45);
 }
 
 TEST(adc_absx_instr)
 {
-    memset(MEMORY, 0x80, MEMORY_SIZE);
-    PC = 0X00FF;
-    A = 0x41;
-    X = 0x0A;
-    MEMORY[PC+0] = 0x34;
-    MEMORY[PC+1] = 0x12;
-    MEMORY[0x1234+0x0A] = 0x04;
+    setup_absx_test(0x1234, 0x04, .A = 0x41, .X = 0x0A);
     CALL_INSTR_AND_ASSERT_REG_VAL(ADC_ABSX, A, 0x45);
 }
 
 TEST(adc_absy_instr)
 {
-    memset(MEMORY, 0x80, MEMORY_SIZE);
-    PC = 0X00FF;
-    A = 0x41;
-    Y = 0x0A;
-    MEMORY[PC+0] = 0x34;
-    MEMORY[PC+1] = 0x12;
-    MEMORY[0x1234+0x0A] = 0x04;
+    setup_absy_test(0x1234, 0x04, .A = 0x41, .Y = 0x0A);
     CALL_INSTR_AND_ASSERT_REG_VAL(ADC_ABSY, A, 0x45);
 }
 
 TEST(adc_indx_instr)
 {
-    memset(MEMORY, 0x80, MEMORY_SIZE);
-    PC = 0x00FF;
-    X = 10;
-    A = 0x41;
-    MEMORY[PC] = 0x00;
-    MEMORY[0X000A] = 0x34;
-    MEMORY[0X000B] = 0x12;
-    MEMORY[0x1234] = 0x04;
+    setup_indx_test(0x00, 0x04, .X = 10, .A = 0x41);
     CALL_INSTR_AND_ASSERT_REG_VAL(ADC_INDX, A, 0x45);
 }
 
 TEST(adc_indy_instr)
 {
-    memset(MEMORY, 0x80, MEMORY_SIZE);
-    PC = 0x00FF;
-    Y = 10;
-    A = 0x41;
-    MEMORY[PC] = 0x00;
-    MEMORY[0x00] = 0x34;
-    MEMORY[0x01] = 0x12;
-    MEMORY[0x1234 + 10] = 0x04;
+    setup_indy_test(0x00, 0x04, .A = 0x41, .Y = 10);
     CALL_INSTR_AND_ASSERT_REG_VAL(ADC_INDY, A, 0x45);
 }
 
@@ -192,82 +227,43 @@ TEST(and_imm_instr)
 
 TEST(and_zp_instr)
 {
-    memset(MEMORY, 0x45, MEMORY_SIZE);
-    PC = 0X00FF;
-    A = 0xF0;
-    MEMORY[PC] = 0x00;
-    MEMORY[0x00] = 0x0F;
+    setup_zp_test(0x00, 0x0F, .A = 0xF0, .memory_val = 0x45);
     CALL_INSTR_AND_ASSERT_REG_VAL(AND_ZP, A, 0x00);
 }
 
 TEST(and_zpx_instr)
 {
-    memset(MEMORY, 0x80, MEMORY_SIZE);
-    PC = 0X00FF;
-    A = 0x0F;
-    X = 0xFF;
-    MEMORY[0x7F] = 0xF0;
+    setup_zpx_test(0x80, 0xF0, .memory_val = 0x80, .A = 0x0F, .X = 0xFF);
     CALL_INSTR_AND_ASSERT_REG_VAL(AND_ZPX, A, 0);
 }
 
 TEST(and_abs_instr)
 {
-    memset(MEMORY, 0x45, MEMORY_SIZE);
-    PC = 0X00FF;
-    A = 0xF0;
-    MEMORY[PC+0] = 0x34;
-    MEMORY[PC+1] = 0x12;
-    MEMORY[0x1234] = 0x0F;
+    setup_abs_test(0x1234, 0x0F, .A = 0xF0, .memory_val = 0x45);
     CALL_INSTR_AND_ASSERT_REG_VAL(AND_ABS, A, 0x00);
 }
 
 TEST(and_absx_instr)
 {
-    memset(MEMORY, 0x45, MEMORY_SIZE);
-    PC = 0X00FF;
-    A = 0xF0;
-    X = 0x0A;
-    MEMORY[PC+0] = 0x34;
-    MEMORY[PC+1] = 0x12;
-    MEMORY[0x1234+0x0A] = 0x0F;
+    setup_absx_test(0x1234, 0x0F, .A = 0xF0, .X = 0x0A);
     CALL_INSTR_AND_ASSERT_REG_VAL(AND_ABSX, A, 0x00);
 }
 
 TEST(and_absy_instr)
 {
-    memset(MEMORY, 0x45, MEMORY_SIZE);
-    PC = 0X00FF;
-    A = 0xF0;
-    Y = 0x0A;
-    MEMORY[PC+0] = 0x34;
-    MEMORY[PC+1] = 0x12;
-    MEMORY[0x1234+0x0A] = 0x0F;
+    setup_absy_test(0x1234, 0x0F, .A = 0xF0, .Y = 0x0A);
     CALL_INSTR_AND_ASSERT_REG_VAL(AND_ABSY, A, 0x00);
 }
 
 TEST(and_indx_instr)
 {
-    memset(MEMORY, 0x80, MEMORY_SIZE);
-    PC = 0x00FF;
-    X = 10;
-    A = 0xF0;
-    MEMORY[PC] = 0x00;
-    MEMORY[0X000A] = 0x34;
-    MEMORY[0X000B] = 0x12;
-    MEMORY[0x1234] = 0x0F;
+    setup_indx_test(0x00, 0x0F, .X = 10, .A = 0xF0);
     CALL_INSTR_AND_ASSERT_REG_VAL(AND_INDX, A, 0);
 }
 
 TEST(and_indy_instr)
 {
-    memset(MEMORY, 0x80, MEMORY_SIZE);
-    PC = 0x00FF;
-    Y = 10;
-    A = 0xF0;
-    MEMORY[PC] = 0x00;
-    MEMORY[0x00] = 0x34;
-    MEMORY[0x01] = 0x12;
-    MEMORY[0x1234 + 10] = 0x0F;
+    setup_indy_test(0x00, 0x0F, .A = 0xF0, .Y = 10);
     CALL_INSTR_AND_ASSERT_REG_VAL(AND_INDY, A, 0);
 }
 
@@ -306,6 +302,54 @@ TEST(decrement_y_instr)
 {
     Y = 70;
     CALL_INSTR_AND_ASSERT_REG_VAL(DEY, Y, 69);
+}
+
+TEST(eor_imm_instr)
+{
+    setup_imm_test(.A = 0xFF, .memory_val = 0xFF);
+    CALL_INSTR_AND_ASSERT_REG_VAL(EOR_IMM, A, 0x00);
+}
+
+TEST(eor_zp_instr)
+{
+    setup_zp_test(0x00, 0xFF, .A = 0xFF, .memory_val = 0x80);
+    CALL_INSTR_AND_ASSERT_REG_VAL(EOR_ZP, A, 0x00);
+}
+
+TEST(eor_zpx_instr)
+{
+    setup_zpx_test(0x80, 0xFF, .A = 0xFF, .X = 0xFF);
+    CALL_INSTR_AND_ASSERT_REG_VAL(EOR_ZPX, A, 0x00);
+}
+
+TEST(eor_abs_instr)
+{
+    setup_abs_test(0x1234, 0xFF, .A = 0xFF);
+    CALL_INSTR_AND_ASSERT_REG_VAL(EOR_ABS, A, 0);
+}
+
+TEST(eor_absx_instr)
+{
+    setup_absx_test(0x1234, 0xFF, .A = 0xFF, .X = 0x0A);
+    CALL_INSTR_AND_ASSERT_REG_VAL(EOR_ABSX, A, 0);
+}
+
+TEST(eor_absy_instr)
+{
+    setup_absy_test(0x1234, 0xFF, .A = 0xFF, .Y = 0x0A);
+    CALL_INSTR_AND_ASSERT_REG_VAL(EOR_ABSY, A, 0);
+}
+
+TEST(eor_indx_instr)
+{
+    setup_indx_test(0x00, 0xFF, .X = 10, .A = 0xFF);
+    CALL_INSTR_AND_ASSERT_REG_VAL(EOR_INDX, A, 0x00);
+}
+
+TEST(eor_indy_instr)
+{
+    setup_indy_test(0x00, 0xFF, .Y = 10, .A = 0xFF);
+    CALL_INSTR_AND_ASSERT_REG_VAL(EOR_INDY, A, 0x00);
 }
 
 TEST(increment_x_instr)
