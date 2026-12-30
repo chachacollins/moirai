@@ -189,6 +189,16 @@ ADDR_LIST(LD, Y)
 
 CPUDEF void NOP(void) {}
 
+#define ORA(R, ADDR) \
+    CPUDEF void ORA_##ADDR(void) \
+    { \
+        A |= read_value_based_on_addressing(ADDR); \
+        set_zn(A); \
+    }
+
+ADDR_LIST(ORA, )
+#undef ORA
+
 T(A,X);
 T(A,Y);
 T(S,X);

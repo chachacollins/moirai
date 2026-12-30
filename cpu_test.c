@@ -475,6 +475,54 @@ TEST(load_indy_instr)
     CALL_INSTR_AND_ASSERT_REG_VAL(LDA_INDY, A, 69);
 }
 
+TEST(ora_imm_instr)
+{
+    setup_imm_test(.memory_val = 0x0F, .A = 0XF0);
+    CALL_INSTR_AND_ASSERT_REG_VAL(ORA_IMM, A, 0xFF);
+}
+
+TEST(ora_zp_instr)
+{
+    setup_zp_test(0x00, 0x0F, .A = 0xF0);
+    CALL_INSTR_AND_ASSERT_REG_VAL(ORA_ZP, A, 0xFF);
+}
+
+TEST(ora_zpx_instr)
+{
+    setup_zpx_test(0x00, 0x0F, .A = 0xF0, .X = 0xA);
+    CALL_INSTR_AND_ASSERT_REG_VAL(ORA_ZPX, A, 0xFF);
+}
+
+TEST(ora_abs_instr)
+{
+    setup_abs_test(0x1234, 0x0F, .A = 0xF0);
+    CALL_INSTR_AND_ASSERT_REG_VAL(ORA_ABS, A, 0xFF);
+}
+
+TEST(ora_absx_instr)
+{
+    setup_absx_test(0x1234, 0x0F, .A = 0xF0, .X = 0x0A);
+    CALL_INSTR_AND_ASSERT_REG_VAL(ORA_ABSX, A, 0xFF);
+}
+
+TEST(ora_absy_instr)
+{
+    setup_absy_test(0x1234, 0x0F, .A = 0xF0, .Y = 0x0A);
+    CALL_INSTR_AND_ASSERT_REG_VAL(ORA_ABSY, A, 0xFF);
+}
+
+TEST(ora_indx_instr)
+{
+    setup_indx_test(0x00, 0x0F, .X = 10, .A = 0xF0);
+    CALL_INSTR_AND_ASSERT_REG_VAL(ORA_INDX, A, 0xFF);
+}
+
+TEST(ora_indy_instr)
+{
+    setup_indy_test(0x00, 0x0F, .Y = 10, .A = 0xF0);
+    CALL_INSTR_AND_ASSERT_REG_VAL(ORA_INDY, A, 0xFF);
+}
+
 TEST(transfer_a_to_x_instr)
 {
     A = 45;
