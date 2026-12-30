@@ -146,6 +146,16 @@ CPUDEF void CLV(void)
 DE(X);
 DE(Y);
 
+#define EOR(R, ADDR) \
+    CPUDEF void EOR_##ADDR(void) \
+    { \
+        A ^= read_value_based_on_addressing(ADDR); \
+        set_zn(A); \
+    }
+
+ADDR_LIST(EOR, )
+#undef EOR
+
 #define IN(R) \
     CPUDEF void IN##R(void) \
     {\
